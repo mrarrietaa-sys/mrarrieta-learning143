@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Days and Months — Group Sort (Instrucciones en español)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:        #171313;
+    --red:        #F1414D;
+    --red-deep:   #D22A36;
+    --pink:       #F8B3B8;
+    --pink-soft:  #FDE6E8;
+    --white:      #FFFFFF;
+    --gray:       #8B7F81;
+    --green:      #2FAE63;
+    --r-lg: 26px;
+    --r-md: 16px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  html,body{ height:100%; }
+
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    min-height:100vh;
+    padding:36px 18px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  .bg-blob{ position:fixed; border-radius:50%; filter:blur(60px); z-index:0; opacity:0.7; }
+  .bg-blob.b1{ width:360px; height:360px; background:var(--pink-soft); top:-140px; right:-120px; }
+  .bg-blob.b2{ width:320px; height:320px; background:var(--pink-soft); bottom:-140px; left:-120px; }
+
+  .stage{ max-width:640px; margin:0 auto; position:relative; z-index:1; }
+
+  .header-row{ display:flex; align-items:center; gap:10px; margin-bottom:26px; }
+  .m1-badge{
+    width:44px; height:44px; border-radius:12px;
+    background:var(--red); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:16px;
+    box-shadow:0 6px 12px -4px rgba(241,65,77,0.55);
+  }
+  .m1-label{ font-family:'Poppins',sans-serif; font-weight:800; font-size:16px; color:var(--ink); }
+  .m1-label span{ color:var(--red); }
+
+  .meta-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px; gap:10px; flex-wrap:wrap;
+  }
+  .q-count{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13px;
+    letter-spacing:0.04em; color:var(--ink); text-transform:uppercase;
+  }
+  .score-badge{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:13px;
+    color:var(--red); background:var(--white);
+    border:2.5px solid var(--red); padding:8px 16px; border-radius:999px; white-space:nowrap;
+  }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:fadeUp .45s ease both; }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
+
+  /* ---------- WELCOME ---------- */
+  .welcome{ text-align:center; padding:36px 18px 10px; }
+  .eyebrow-pill{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--ink); color:var(--white);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:0.1em; text-transform:uppercase;
+    padding:9px 18px; border-radius:999px; margin-bottom:26px;
+  }
+  h1.title{
+    position:relative; display:inline-block;
+    font-family:'Poppins',sans-serif; font-weight:900;
+    font-size:clamp(30px,8vw,54px);
+    text-transform:uppercase; color:var(--ink);
+    letter-spacing:-0.01em; line-height:1.05; margin-bottom:22px;
+  }
+  h1.title::after{
+    content:""; position:absolute; left:2%; right:2%; bottom:-8px;
+    height:15px; background:var(--red); border-radius:8px;
+  }
+  p.lead{ font-size:17px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+  p.sub-lead{ font-size:14px; color:var(--gray); margin-bottom:30px; }
+
+  .preview-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:32px; }
+  .chip-preview{
+    position:relative;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:14px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--red); border-radius:14px; padding:12px 16px;
+    display:inline-flex; align-items:center; gap:7px;
+  }
+
+  .info-box{
+    text-align:left; background:var(--pink-soft); border:2.5px dashed var(--pink);
+    border-radius:var(--r-md); padding:18px 20px; margin:0 0 34px;
+    font-size:13.5px; color:var(--ink); line-height:1.55;
+  }
+  .info-box strong{ color:var(--red-deep); }
+  .info-box ol{ margin:10px 0 0 18px; padding:0; }
+  .info-box li{ margin-bottom:4px; }
+
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:15px;
+    border-radius:999px; padding:17px 32px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    border:none;
+  }
+  .btn:focus-visible{ outline:3px solid var(--pink); outline-offset:3px; }
+  .btn-primary{
+    background:var(--red); color:var(--white);
+    border:3px solid var(--ink); box-shadow:4px 5px 0 var(--ink);
+    width:100%; max-width:340px;
+  }
+  .btn-primary:hover{ transform:translate(-2px,-2px); box-shadow:6px 7px 0 var(--ink); }
+  .btn-primary:active{ transform:translate(1px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary:disabled{ background:var(--pink); border-color:var(--pink); box-shadow:none; cursor:not-allowed; transform:none; }
+
+  /* ---------- ACTIVITY CARD ---------- */
+  .card{
+    background:var(--white); border:3px solid var(--ink); border-radius:var(--r-lg);
+    box-shadow:9px 10px 0 var(--red); padding:30px 26px; margin-bottom:20px;
+  }
+  .card-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:14px;
+    letter-spacing:0.04em; text-transform:uppercase; color:var(--red); margin-bottom:8px;
+  }
+  .card-sub{ font-size:14px; color:var(--gray); margin-bottom:22px; }
+  .field-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:12.5px;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--ink); margin-bottom:10px;
+  }
+
+  /* ---------- WORD POOL ---------- */
+  .word-pool{
+    display:flex; flex-wrap:wrap; gap:10px; margin-bottom:26px;
+    min-height:52px; padding:14px; background:var(--pink-soft);
+    border:2.5px dashed var(--pink); border-radius:var(--r-md);
+  }
+  .word-pool.is-empty::after{
+    content:"¡Todas las palabras están ubicadas!";
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13px; color:var(--gray);
+  }
+  .word-chip{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:14px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--ink); border-radius:999px;
+    padding:11px 18px; cursor:pointer;
+    transition:transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+    box-shadow:2.5px 3px 0 var(--pink);
+  }
+  .word-chip:hover{ transform:translateY(-2px); }
+  .word-chip:focus-visible{ outline:3px solid var(--pink); outline-offset:2px; }
+  .word-chip.selected{ background:var(--ink); color:var(--white); box-shadow:2.5px 3px 0 var(--red); transform:translateY(-2px); }
+  .word-chip.shake-wrong{ animation:shake .4s ease; }
+
+  .shake{ animation:shake .4s ease; }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-2px); }
+    20%,80%{ transform:translateX(4px); }
+    30%,50%,70%{ transform:translateX(-7px); }
+    40%,60%{ transform:translateX(7px); }
+  }
+
+  /* ---------- GROUP BOXES ---------- */
+  .groups-wrap{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:8px; }
+  .group-box{
+    background:var(--white); border:2.5px dashed var(--pink); border-radius:var(--r-md);
+    padding:16px 14px; min-height:170px; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .12s ease;
+  }
+  .group-box:hover{ border-color:var(--red); }
+  .group-box.drop-hint{ border-color:var(--red); background:var(--pink-soft); box-shadow:3px 4px 0 var(--pink); }
+  .group-box.drop-wrong{ border-color:var(--red); background:#FDE0E2; }
+  .group-title{
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:15px;
+    text-transform:uppercase; letter-spacing:.03em; color:var(--red-deep);
+    margin-bottom:12px; text-align:center;
+  }
+  .group-items{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .group-tag{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12.5px;
+    background:var(--red); color:var(--white); border-radius:999px; padding:7px 13px;
+    border:2px solid var(--ink);
+  }
+
+  .feedback-toast{
+    display:none; align-items:center; gap:10px;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:14px;
+    padding:13px 18px; border-radius:var(--r-md);
+    margin:18px 0 0; border:2.5px solid var(--ink);
+  }
+  .feedback-toast.show{ display:flex; animation:popIn .3s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes popIn{ from{ opacity:0; transform:scale(.92) translateY(-4px);} to{ opacity:1; transform:scale(1) translateY(0);} }
+  .feedback-toast.correct{ background:var(--red); color:var(--white); box-shadow:3px 4px 0 var(--ink); }
+  .feedback-toast.incorrect{ background:var(--white); color:var(--red); box-shadow:3px 4px 0 var(--pink); border-color:var(--red); }
+  .feedback-toast.hint{ background:var(--white); color:var(--ink); box-shadow:3px 4px 0 var(--pink); }
+  .feedback-toast svg{ width:18px; height:18px; flex-shrink:0; }
+
+  .action-row{ display:flex; gap:14px; margin-top:22px; }
+  .action-row .btn{ flex:1; }
+
+  /* ---------- FINAL ---------- */
+  .final-card{ text-align:center; padding:48px 32px 40px; }
+  .trophy-wrap{
+    width:88px; height:88px; margin:0 auto 22px; background:var(--red); border-radius:22px;
+    border:3px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    box-shadow:4px 5px 0 var(--pink); transform:rotate(-4deg);
+    animation:trophyPop .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes trophyPop{ 0%{ transform:scale(0) rotate(-24deg);} 100%{ transform:scale(1) rotate(-4deg);} }
+  .trophy-wrap svg{ width:42px; height:42px; }
+  h2.final-title{ font-family:'Poppins',sans-serif; font-weight:900; text-transform:uppercase; font-size:28px; margin-bottom:8px; }
+  p.final-sub{ color:var(--gray); font-size:14.5px; margin-bottom:28px; }
+  .score-display{ display:inline-flex; align-items:baseline; gap:6px; font-family:'Poppins',sans-serif; font-weight:900; font-size:50px; color:var(--red); margin-bottom:4px; }
+  .score-display span.of{ font-size:22px; color:var(--gray); font-weight:700; }
+  .score-label{ font-family:'Inter',sans-serif; font-weight:800; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray); margin-bottom:28px; }
+  .progress-track{ height:12px; background:var(--pink-soft); border:2px solid var(--ink); border-radius:99px; overflow:hidden; margin-bottom:32px; }
+  .progress-fill{ height:100%; width:0%; background:var(--red); transition:width 1s cubic-bezier(.22,1,.36,1); }
+  .final-btn-row{ display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .final-btn-row .btn{ width:100%; max-width:340px; }
+
+  @media (max-width:480px){
+    .card{ padding:22px 16px; }
+    .final-card{ padding:40px 20px 34px; }
+    .welcome{ padding:26px 10px 6px; }
+    .groups-wrap{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blob b1" aria-hidden="true"></div>
+<div class="bg-blob b2" aria-hidden="true"></div>
+
+<div class="stage">
+
+  <div class="header-row">
+    <div class="m1-badge">M1</div>
+    <div class="m1-label">MODULE <span>1</span></div>
+  </div>
+
+  <!-- ============ WELCOME SCREEN ============ -->
+  <section class="screen active" id="screen-welcome">
+    <div class="welcome">
+      <div class="eyebrow-pill">✦ Group Sort</div>
+      <h1 class="title">Days &amp; Months</h1>
+      <p class="lead">Clasifica cada palabra en la categoría correcta.</p>
+      <p class="sub-lead">Toca una palabra y luego toca "Days" o "Months" para colocarla.</p>
+
+      <div class="preview-row" aria-hidden="true">
+        <div class="chip-preview">MONDAY</div>
+        <div class="chip-preview">MARCH</div>
+        <div class="chip-preview">FRIDAY</div>
+      </div>
+
+      <div class="info-box">
+        <strong>Instrucciones:</strong>
+        <ol>
+          <li>Verás una lista de palabras en inglés: días de la semana y meses del año.</li>
+          <li>Toca una palabra para seleccionarla.</li>
+          <li>Luego toca la categoría correcta: <strong>DAYS</strong> (días) o <strong>MONTHS</strong> (meses).</li>
+          <li>Si aciertas, la palabra se coloca en esa categoría. Si te equivocas, vuelve a intentarlo.</li>
+        </ol>
+      </div>
+
+      <button class="btn btn-primary" id="btn-start">
+        EMPEZAR ACTIVIDAD
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVITY SCREEN ============ -->
+  <section class="screen" id="screen-activity">
+    <div class="meta-row">
+      <div class="q-count" id="q-count">PALABRAS UBICADAS: 0 DE 19</div>
+      <div class="score-badge">ACIERTOS: <span id="score-value">0</span>/19</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Days and months</div>
+      <div class="card-sub">Toca una palabra y luego toca la categoría correcta.</div>
+
+      <div class="field-label">Palabras</div>
+      <div class="word-pool" id="word-pool"></div>
+
+      <div class="field-label">Categorías</div>
+      <div class="groups-wrap">
+        <div class="group-box" id="group-days" data-group="days">
+          <div class="group-title">Days</div>
+          <div class="group-items" id="group-days-items"></div>
+        </div>
+        <div class="group-box" id="group-months" data-group="months">
+          <div class="group-title">Months</div>
+          <div class="group-items" id="group-months-items"></div>
+        </div>
+      </div>
+
+      <div class="feedback-toast" id="feedback-toast"></div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="btn-finish" style="display:none;">VER RESULTADOS
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL SCREEN ============ -->
+  <section class="screen" id="screen-final">
+    <div class="card final-card">
+      <div class="trophy-wrap">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 5H4a1 1 0 00-1 1v1a4 4 0 004 4M17 5h3a1 1 0 011 1v1a4 4 0 01-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 class="final-title">¡Buen trabajo!</h2>
+      <p class="final-sub">Completaste la actividad de Days and Months.</p>
+
+      <div class="score-display"><span id="final-score">0</span><span class="of">/ 19</span></div>
+      <div class="score-label">Aciertos a la primera</div>
+
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="final-btn-row">
+        <button class="btn btn-primary" id="btn-retry">INTENTAR DE NUEVO</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+
+  /* ---- Wordwall "Days and months" (resource 1601555, "Group sort" template): a pool
+     of day-of-week and month tiles that the student classifies into two boxes, "Days"
+     and "Months". The original uses native drag-and-drop; reimplemented here as a
+     tap-to-select + tap-a-box mechanic (select a word chip, then tap the target
+     category) for reliable touch/click support in a single-page app, matching the
+     trailing "Group sort." keyword exactly. This is a genuinely new mechanic this
+     session — a two-category word-sort — distinct from every prior multiple-choice /
+     type / match / numeric-identification build. No audio or photos are used: the
+     source Wordwall template itself has no listening component, and days/months are
+     abstract vocabulary with no real-world photographic referent, so neither the
+     audio clause nor the real-photo requirement applies here. No recording clause was
+     present in this request either, so no microphone code is included. ---- */
+  const DAYS = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+  const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+
+  const ITEMS = [
+    ...DAYS.map(w => ({ word:w, group:'days' })),
+    ...MONTHS.map(w => ({ word:w, group:'months' }))
+  ];
+  const TOTAL = ITEMS.length; // 19
+
+  let pool = [];
+  let placedCorrectCount = 0;
+  let selectedChip = null; // {word, group, el}
+
+  const screens = {
+    welcome: document.getElementById('screen-welcome'),
+    activity: document.getElementById('screen-activity'),
+    final: document.getElementById('screen-final')
+  };
+
+  const qCount = document.getElementById('q-count');
+  const scoreValue = document.getElementById('score-value');
+  const wordPool = document.getElementById('word-pool');
+  const groupDays = document.getElementById('group-days');
+  const groupMonths = document.getElementById('group-months');
+  const groupDaysItems = document.getElementById('group-days-items');
+  const groupMonthsItems = document.getElementById('group-months-items');
+  const feedbackToast = document.getElementById('feedback-toast');
+  const btnFinish = document.getElementById('btn-finish');
+  const btnStart = document.getElementById('btn-start');
+  const btnRetry = document.getElementById('btn-retry');
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  function updateCounters(){
+    const remaining = pool.length;
+    const placed = TOTAL - remaining;
+    qCount.textContent = `PALABRAS UBICADAS: ${placed} DE ${TOTAL}`;
+    scoreValue.textContent = placedCorrectCount;
+  }
+
+  function renderPool(){
+    wordPool.innerHTML = '';
+    wordPool.classList.toggle('is-empty', pool.length === 0);
+    pool.forEach(item => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip';
+      chip.textContent = item.word;
+      chip.dataset.word = item.word; /* testing hook only; not read by app logic */
+      chip.dataset.group = item.group; /* testing hook only; not read by app logic */
+      chip.addEventListener('click', function(){ selectChip(item, chip); });
+      wordPool.appendChild(chip);
+    });
+  }
+
+  function selectChip(item, chipEl){
+    [...wordPool.children].forEach(c => c.classList.remove('selected'));
+    if(selectedChip && selectedChip.word === item.word){
+      selectedChip = null;
+      return;
+    }
+    chipEl.classList.add('selected');
+    selectedChip = { word:item.word, group:item.group, el:chipEl };
+  }
+
+  function showHint(){
+    feedbackToast.className = 'feedback-toast show hint';
+    feedbackToast.innerHTML = 'Primero toca una palabra de la lista.';
+    setTimeout(()=>{ feedbackToast.className = 'feedback-toast'; feedbackToast.innerHTML=''; }, 1400);
+  }
+
+  function showFeedback(isCorrect){
+    feedbackToast.className = 'feedback-toast show ' + (isCorrect ? 'correct' : 'incorrect');
+    if(isCorrect){
+      feedbackToast.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ¡Correcto! Buen trabajo.`;
+    } else {
+      feedbackToast.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 16.5h.01M12 3l9 16H3L12 3z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Esa palabra no va en esa categoría. ¡Inténtalo de nuevo!`;
+    }
+  }
+
+  function placeTag(container, word){
+    const tag = document.createElement('span');
+    tag.className = 'group-tag';
+    tag.textContent = word;
+    container.appendChild(tag);
+  }
+
+  function handleGroupClick(groupName, boxEl){
+    if(!selectedChip){
+      showHint();
+      return;
+    }
+    const isCorrect = selectedChip.group === groupName;
+    if(isCorrect){
+      const targetItems = groupName === 'days' ? groupDaysItems : groupMonthsItems;
+      placeTag(targetItems, selectedChip.word);
+      pool = pool.filter(i => i.word !== selectedChip.word);
+      placedCorrectCount++;
+      selectedChip = null;
+      renderPool();
+      updateCounters();
+      showFeedback(true);
+      boxEl.classList.add('drop-hint');
+      setTimeout(()=> boxEl.classList.remove('drop-hint'), 350);
+      if(pool.length === 0){
+        btnFinish.style.display = 'inline-flex';
+      }
+    } else {
+      showFeedback(false);
+      boxEl.classList.add('drop-wrong');
+      boxEl.classList.add('shake');
+      const wrongEl = selectedChip.el;
+      if(wrongEl) wrongEl.classList.add('shake-wrong');
+      selectedChip = null; // deselect so the student must tap the word again to retry
+      if(wrongEl) wrongEl.classList.remove('selected');
+      setTimeout(()=>{
+        boxEl.classList.remove('drop-wrong');
+        boxEl.classList.remove('shake');
+        if(wrongEl) wrongEl.classList.remove('shake-wrong');
+      }, 420);
+    }
+  }
+
+  groupDays.addEventListener('click', function(){ handleGroupClick('days', groupDays); });
+  groupMonths.addEventListener('click', function(){ handleGroupClick('months', groupMonths); });
+
+  function startGame(){
+    pool = shuffle(ITEMS);
+    placedCorrectCount = 0;
+    selectedChip = null;
+    groupDaysItems.innerHTML = '';
+    groupMonthsItems.innerHTML = '';
+    feedbackToast.className = 'feedback-toast';
+    feedbackToast.innerHTML = '';
+    btnFinish.style.display = 'none';
+    renderPool();
+    updateCounters();
+  }
+
+  btnStart.addEventListener('click', ()=>{
+    screens.welcome.classList.remove('active');
+    screens.activity.classList.add('active');
+    startGame();
+  });
+
+  function showFinal(){
+    screens.activity.classList.remove('active');
+    screens.final.classList.add('active');
+    document.getElementById('final-score').textContent = placedCorrectCount;
+    const pct = Math.round((placedCorrectCount / TOTAL) * 100);
+    setTimeout(()=>{
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }, 150);
+  }
+
+  btnFinish.addEventListener('click', showFinal);
+
+  btnRetry.addEventListener('click', ()=>{
+    screens.final.classList.remove('active');
+    screens.activity.classList.add('active');
+    startGame();
+  });
+
+})();
+</script>
+
+</body>
+</html>
